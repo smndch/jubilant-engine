@@ -1,0 +1,27 @@
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# .tfvars files may contain secrets
+*.tfvars
+*.tfvars.json
+
+# Override files are local-only
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Transient lock info created by terraform apply
+.terraform.tfstate.lock.info
+
+# CLI configuration files
+.terraformrc
+terraform.rc
