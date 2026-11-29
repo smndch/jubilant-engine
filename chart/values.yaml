@@ -1,0 +1,99 @@
+# Default values for the File Drop chart.
+# Values marked "set at install time" are passed by scripts/deploy.sh.
+# The database credential never goes through Helm: the chart only reads a Secret.
+
+image:
+  # ECR repository URI, for example 123456789012.dkr.ecr.eu-west-1.amazonaws.com/filedrop (set at install time)
+  repository: ""
+  # Git commit of the build. Tags are immutable in ECR, so this is an exact image (set at install time)
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# The data volume is ReadWriteOnce: it can be attached to one node at a time, so
+# one replica, and Recreate so the old pod releases the volume before the new one starts.
+replicaCount: 1
+strategy: Recreate
+
+serviceAccount:
+  create: true
+  # The application never calls the AWS API, so no token is mounted in the pod.
+  automountServiceAccountToken: false
+
+pod:
+  port: 8080
+  dataDir: /data
+  # Werkzeug spools large uploads to /tmp before the application writes them to dataDir.
+  # A dedicated volume with a size limit keeps that off the node's disk.
+  tmpSize: 1Gi
+
+database:
+  # Name of the Kubernetes Secret that holds the connection string (required, set at install time).
+  existingSecret: ""
+  existingSecretKey: DATABASE_URL
+
+persistence:
+  # Empty means "<release name>-gp3". Set a name and createStorageClass=false to reuse an existing class.
+  storageClass: ""
+  # StorageClasses are cluster-wide: create it once per cluster, not once per release.
+  createStorageClass: true
+  size: 10Gi
+  accessModes:
+    - ReadWriteOnce
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+    ephemeral-storage: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+    ephemeral-storage: 2Gi
+
+# Satisfies the "restricted" Pod Security Standard.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  # Makes the data volume writable for the application user.
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+probes:
+  # app.py connects to the database when it starts; give it time before liveness checks count.
+  startup:
+    path: /healthz
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 30
+  liveness:
+    path: /healthz
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    path: /readyz
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+service:
+  type: LoadBalancer
+  port: 80
+  annotations:
+    # The controller built into EKS creates a Network Load Balancer. It only targets
+    # nodes, and health-checks them over HTTP on the readiness endpoint.
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-protocol: http
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-path: /readyz
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-interval: "10"
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-healthy-threshold: "2"
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-unhealthy-threshold: "2"

@@ -1,0 +1,5 @@
+# Patterns to ignore when building the chart.
+.git/
+.gitignore
+*.md
+*.orig

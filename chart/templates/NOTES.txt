@@ -1,0 +1,12 @@
+File Drop is deployed in the namespace "{{ .Release.Namespace }}".
+Image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+
+1. The Network Load Balancer appears in the EXTERNAL-IP column, usually within two minutes:
+     kubectl -n {{ .Release.Namespace }} get svc {{ .Release.Name }} -w
+
+2. Check the service:
+     curl http://<EXTERNAL-IP>/readyz
+
+3. Upload and download a file:
+     curl -F file=@notes.txt http://<EXTERNAL-IP>/files
+     curl -OJ http://<EXTERNAL-IP>/files/<id>

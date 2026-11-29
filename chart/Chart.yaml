@@ -1,0 +1,8 @@
+apiVersion: v2
+name: filedrop
+description: File Drop, a Flask upload/download service backed by PostgreSQL and a persistent volume
+type: application
+version: 0.1.0
+# The application is released by image tag (the git commit of the build), set at install time.
+appVersion: "1.0.0"
+kubeVersion: ">=1.28.0-0"
