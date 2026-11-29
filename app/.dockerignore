@@ -1,0 +1,4 @@
+# The image only needs app.py and requirements.txt.
+*
+!app.py
+!requirements.txt
