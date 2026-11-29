@@ -1,0 +1,17 @@
+# Terraform state and caches (terraform/.gitignore covers the stack directory too)
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Secrets and other local files
+.env
+.kube/
+.image-tag
+
+# Local uploads
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
