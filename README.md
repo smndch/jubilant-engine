@@ -27,16 +27,26 @@ flowchart LR
 
 ### 1. Prerequisites
 
-- [mise](https://mise.jdx.dev/getting-started.html): installs Terraform, kubectl and Helm at the versions pinned in `mise.toml`
+- Terraform, kubectl and Helm, at the versions listed under [Terraform](#terraform). Either install them yourself, or use [mise](https://mise.jdx.dev), which installs them at the versions pinned in `mise.toml` (step 2). mise is optional.
 - AWS CLI v2, with credentials for the account. The actions used are listed in [`docs/iam-actions.txt`](docs/iam-actions.txt)
 - Docker with the buildx component (`docker buildx version` must work)
 - `jq`, `curl`, `make`, `git`
 
-### 2. Install the tools
+### 2. Install the tools (optional)
+
+Skip this step if Terraform, kubectl and Helm are already on your `PATH` at the versions of the
+table under [Terraform](#terraform): the `Makefile` then runs them directly.
+
+Otherwise install [mise](https://mise.jdx.dev) from your package manager (`brew install mise`,
+`pacman -S mise`, `apt install -y mise`; the [full list](https://mise.jdx.dev/installing-mise.html)
+also covers Alpine and Windows) and open a new shell. Then:
 
 ```sh
-mise install
+make mise-install
 ```
+
+That installs the three tools at the versions pinned in `mise.toml`. mise does not install the
+AWS CLI, Docker or `jq`: those stay prerequisites.
 
 ### 3. Check the environment
 
@@ -112,7 +122,7 @@ Uninstalls the release first (this deletes the load balancer and the EBS volume)
 
 ## Terraform
 
-The AWS infrastructure is described with Terraform in [`terraform/`](terraform/). Terraform, kubectl and Helm are pinned through [mise](https://mise.jdx.dev), so every machine runs the same versions.
+The AWS infrastructure is described with Terraform in [`terraform/`](terraform/). Terraform, kubectl and Helm are pinned through [mise](https://mise.jdx.dev), which is optional: with it, every machine runs the same versions; without it, install the versions of the table yourself.
 
 | Component    | Version | Pinned by                                                                             |
 | ------------ | ------- | ------------------------------------------------------------------------------------- |
@@ -123,9 +133,10 @@ The AWS infrastructure is described with Terraform in [`terraform/`](terraform/)
 | EKS module   | 21.30.2 | `terraform/eks.tf` (`~> 21.30`), exact version in `.terraform.lock.hcl`                 |
 | VPC module   | 6.9.0   | `terraform/vpc.tf` (`~> 6.9`), exact version in `.terraform.lock.hcl`                   |
 
-To have the tools on your `PATH` in every terminal, activate mise once in your shell
-configuration (`eval "$(mise activate zsh)"`, or `bash`). Otherwise prefix each command with
-`mise exec --`, for example `mise exec -- make plan`.
+With mise, the `Makefile` puts the pinned tools on `PATH` for each recipe, so `make plan` works
+without any shell setup. To run the tools by hand, activate mise once in your shell
+configuration (`eval "$(mise activate zsh)"`, or `bash`), or prefix the command with
+`mise exec --`, for example `mise exec -- terraform -chdir=terraform plan`.
 
 All `terraform` commands run from the `terraform` directory; the `Makefile` does that for
 you. `make validate` checks the formatting and the configuration without contacting AWS.

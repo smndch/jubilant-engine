@@ -1,8 +1,9 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-# Tools pinned in mise.toml; every recipe runs with them on PATH.
-MISE := mise exec --
+# Tools pinned in mise.toml. mise is optional: when it is on PATH, every recipe runs with the
+# pinned versions; without it, terraform, kubectl and helm are taken from PATH.
+MISE := $(shell command -v mise >/dev/null 2>&1 && echo 'mise exec --')
 # kubeconfig written inside the repository, so ~/.kube/config is left untouched.
 export KUBECONFIG = $(CURDIR)/.kube/config
 RELEASE ?= filedrop
@@ -13,8 +14,9 @@ export RELEASE NAMESPACE
 help: ## List the targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: tools
-tools: ## Install the pinned tools (terraform, kubectl, helm)
+.PHONY: mise-install
+mise-install: ## (Optional) Install Terraform, kubectl and Helm at the versions pinned in mise.toml
+	@command -v mise >/dev/null 2>&1 || { echo "mise is not installed. Install it (https://mise.jdx.dev/installing-mise.html) or skip this step: the other targets run without mise when terraform, kubectl and helm are on PATH." >&2; exit 1; }
 	mise install
 
 .PHONY: preflight
