@@ -4,6 +4,9 @@ File Drop, a small Flask service to upload and download files, deployed on Amazo
 Terraform creates the AWS infrastructure, a Helm chart deploys the application, and a
 `Makefile` ties the two together. The application code in `app/` is unchanged.
 
+> [!NOTE]
+> Part 2 of the case is the platform design document: [`docs/part2-design.pdf`](docs/part2-design.pdf).
+
 ```mermaid
 flowchart LR
   U[You] -->|terraform apply| T[Terraform<br/>terraform/]
