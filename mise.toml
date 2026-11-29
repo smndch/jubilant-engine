@@ -1,2 +1,5 @@
 [tools]
 terraform = "1.17.2"
+# kubectl: same minor version as the EKS cluster (kubernetes_version in terraform/variables.tf)
+kubectl = "1.36.7"
+helm = "4.3.2"
